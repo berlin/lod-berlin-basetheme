@@ -50,9 +50,11 @@
                     {{ dataset_breadcrumb }}
                   </a>
                 </li>
-                <li class="breadcrumb-item">
-                  {{ title }}
-                </li>
+                {% block breadcrumbs_below_dataset %}
+                  <li class="breadcrumb-item">
+                    {{ title }}
+                  </li>
+                {% endblock breadcrumbs_below_dataset %}
               </ol>
             </nav>
           </div>
