@@ -12,6 +12,13 @@
     {{ ns.label }}
 {%- endmacro %}
 
+{% macro labeled_link(iri) -%}
+    <a href="{{ iri | relative_uri }}" title="{{iri}}" {% if not iri.startswith(resource_prefix) %} target="_blank"{% endif %}>
+        {% set local_name = prefix_label(iri) %}
+        {{ iri | title_any(['de', 'en'], local_name) }}
+    </a>
+{%- endmacro %}
+
 
 {% macro print_literal(literal) -%}
     "{{ literal | truncate(150, true) }}"
