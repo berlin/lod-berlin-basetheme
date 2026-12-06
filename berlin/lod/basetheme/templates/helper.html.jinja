@@ -28,3 +28,21 @@
         ^^{{ prefix_link(literal.datatype) }}
     {% endif %}
 {%- endmacro %}
+
+{% macro table_content_row(subject, predicate) -%}
+    {% set objects = subject | rdf_property(predicate) %}
+    {% for object in objects | sort %}
+      <tr>
+        <td>
+          {{ labeled_link(predicate) }}
+        </td>
+        <td>
+          {% if object | is_iri %}
+            {{ labeled_link(object) }}
+          {% else %}
+            {{ print_literal(object) }}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+{%- endmacro %}
