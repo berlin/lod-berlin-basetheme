@@ -127,25 +127,15 @@
           <li>
             <a href="{{ impressum | relative_uri }}" class="link-light">Impressum</a>
           </li>
-          {% if add_download_link %}
-            {% set download_query = '''
-            SELECT ?url
-            WHERE {
-              ?dataset void:dataDump ?url .
-
-              FILTER(
-                STRSTARTS(
-                  STR(?resourceUri),
-                  CONCAT(REPLACE(STR(?dataset), "/+$", ""), "/")
-                )
-              )
-            }
-            '''%}
-            {% set download_results = node | sparql_query(download_query) %}
-            {% for result in download_results %}
-              <li><a href="{{result['url']}}" class="link-light">Download dataset</a></li>
-            {% endfor %}
-          {% endif %}
+          {% set ns = namespace(found=false) %}
+          {% for base, download_url in download_links.items() %}
+            {% if not ns.found %}
+              {% if node.startswith(base) %}
+                <li><a href="{{download_url}}" class="link-light" target="_blank">Download der Daten</a></li>
+                {% set ns.found = true %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
         </ul>
       </footer>
     {% endblock content_footer %}
