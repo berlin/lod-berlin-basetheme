@@ -12,11 +12,17 @@
     {{ ns.label }}
 {%- endmacro %}
 
-{% macro labeled_link(iri) -%}
+{% macro labeled_link(iri, always_show_uri=false) -%}
+    {% set local_name = prefix_label(iri) %}
+    {% set title = iri | title_any(['de', 'en'], local_name) %}
     <a href="{{ iri | relative_uri }}" title="{{iri}}" {% if not iri.startswith(resource_prefix) %} target="_blank"{% endif %}>
-        {% set local_name = prefix_label(iri) %}
-        {{ iri | title_any(['de', 'en'], local_name) }}
+        {% if always_show_uri %}
+            {{ local_name }}
+        {% else %}
+            {{ title }}
+        {% endif %}
     </a>
+    {% if title != local_name and always_show_uri %}({{ title }}){% endif %}
 {%- endmacro %}
 
 
@@ -29,7 +35,7 @@
     {% endif %}
 {%- endmacro %}
 
-{% macro table_content_row(subject, predicate) -%}
+{% macro table_content_row(subject, predicate, always_show_uri=false) -%}
     {% set objects = subject | rdf_property(predicate) %}
     {% for object in objects | sort %}
       <tr>
@@ -38,7 +44,7 @@
         </td>
         <td>
           {% if object | is_iri %}
-            {{ labeled_link(object) }}
+            {{ labeled_link(object, always_show_uri) }}
           {% else %}
             {{ print_literal(object) }}
           {% endif %}
